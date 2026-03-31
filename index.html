@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>How Philly Got This Way</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; background: #f5f4f0; color: #1a1a18; min-height: 100vh; }
+
+.shell { max-width: 780px; margin: 0 auto; padding: 24px 20px 48px; }
+
+/* Header */
+.header { background: #3C3489; border-radius: 12px; padding: 24px 28px; margin-bottom: 28px; }
+.header .eyebrow { font-size: 11px; letter-spacing: 2px; color: #AFA9EC; text-transform: uppercase; margin-bottom: 6px; }
+.header h1 { font-size: 24px; font-weight: 500; color: #fff; margin-bottom: 6px; }
+.header p  { font-size: 13px; color: #CECBF6; line-height: 1.6; }
+
+/* Progress bar */
+.progress-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+.progress-track { flex: 1; height: 4px; background: #D3D1C7; border-radius: 2px; }
+.progress-fill  { height: 4px; background: #7F77DD; border-radius: 2px; transition: width 0.4s ease; }
+.progress-label { font-size: 12px; color: #888780; white-space: nowrap; }
+
+/* Card */
+.card { background: #fff; border-radius: 14px; padding: 28px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); margin-bottom: 20px; }
+
+/* Era badge */
+.era-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 14px; }
+
+/* Titles */
+.slide-title { font-size: 20px; font-weight: 500; margin-bottom: 10px; line-height: 1.3; }
+.slide-body  { font-size: 14px; line-height: 1.8; color: #3d3d3a; margin-bottom: 18px; }
+.slide-body p { margin-bottom: 10px; }
+.slide-body p:last-child { margin-bottom: 0; }
+
+/* Key point box */
+.key-point { border-radius: 8px; padding: 12px 16px; margin-bottom: 18px; font-size: 13px; line-height: 1.7; }
+.key-point strong { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 4px; }
+
+/* Discussion prompt */
+.prompt { background: #EEEDFE; border-left: 3px solid #7F77DD; border-radius: 0 8px 8px 0; padding: 12px 16px; font-size: 13px; color: #3C3489; line-height: 1.7; margin-bottom: 20px; }
+.prompt strong { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 4px; color: #7F77DD; }
+
+/* Visual area */
+.visual { background: #f9f8f5; border: 1px solid #E0DED6; border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+.visual-title { font-size: 11px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: #888780; margin-bottom: 12px; }
+
+/* Nav buttons */
+.nav { display: flex; justify-content: space-between; align-items: center; }
+.btn { padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit; border: none; transition: all 0.12s; }
+.btn-prev { background: #fff; border: 1.5px solid #D3D1C7; color: #5F5E5A; }
+.btn-prev:hover { border-color: #888780; }
+.btn-prev:disabled { opacity: 0.3; cursor: default; }
+.btn-next { background: #3C3489; color: #fff; padding: 9px 24px; }
+.btn-next:hover { background: #534AB7; }
+.btn-next.done { background: #3B6D11; }
+.btn-next.done:hover { background: #27500A; }
+.slide-counter { font-size: 12px; color: #888780; }
+
+/* SVG map shared */
+svg text { font-family: system-ui, sans-serif; }
+
+/* Final reflection */
+.reflection-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.ref-card { background: #f5f4f0; border-radius: 8px; padding: 12px 14px; }
+.ref-card .rc-era  { font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 4px; }
+.ref-card .rc-line { font-size: 12px; color: #444; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="header">
+    <div class="eyebrow">PhillyBOLT · SSC · Geographies of Wealth</div>
+    <h1>How did Philly get this way?</h1>
+    <p>A 15-minute walk through the history that shaped Philadelphia's geography of wealth — from William Penn's original plan to today's gentrification pressures.</p>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="prog" style="width:14%"></div></div>
+    <div class="progress-label" id="prog-label">1 of 7</div>
+  </div>
+
+  <div class="card" id="card"></div>
+
+  <div class="nav">
+    <button class="btn btn-prev" id="btn-prev" onclick="go(-1)" disabled>← Previous</button>
+    <span class="slide-counter" id="slide-counter"></span>
+    <button class="btn btn-next" id="btn-next" onclick="go(1)">Next →</button>
+  </div>
+
+</div>
+
+<script>
+const SLIDES = [
+
+// ── 1. William Penn ───────────────────────────────────────────────────────────
+{
+  era: "1680s", eraBg: "#E6F1FB", eraColor: "#0C447C",
+  title: "William Penn's grid & the original land deal",
+  body: `<p>In 1682, William Penn designed Philadelphia as a planned city — a perfect rectangle stretching between the Delaware and Schuylkill rivers, divided by a grid of streets. At the center: five public squares, including what's now City Hall. Penn marketed the city to wealthy European settlers, selling large land parcels to investors who could afford them.</p>
+<p>This wasn't a neutral plan. Land was distributed based on wealth from the start. Wealthier buyers got lots closer to the Delaware (the commercial heart). Poorer settlers and servants were pushed to the edges — or outside the grid entirely. The Lenape people, whose land this was, were displaced through a series of treaties and, later, force.</p>`,
+  keyPoint: { bg:"#E6F1FB", color:"#0C447C", label:"The takeaway", text:"Philadelphia's geography was unequal from day one. Who owned land — and where — was determined by wealth and race before the city even had streets." },
+  prompt: "Look at the map. Where do you think the most \"desirable\" land would have been in 1682? Where do wealthy neighborhoods sit today?",
+  visual: "penn",
+},
+
+// ── 2. Industrial Era ─────────────────────────────────────────────────────────
+{
+  era: "1850s–1920s", eraBg: "#EAF3DE", eraColor: "#27500A",
+  title: "Industrial era immigration & ethnic neighborhood formation",
+  body: `<p>By the mid-1800s, Philadelphia was an industrial powerhouse — textiles, manufacturing, shipbuilding along the Delaware. This drew waves of immigrants: Irish fleeing famine in the 1840s–50s, Italians and Eastern European Jews in the 1880s–1910s, and smaller communities of Germans, Poles, and others.</p>
+<p>These groups clustered into tightly-knit ethnic neighborhoods — not entirely by choice. Discrimination in housing and hiring pushed many immigrants into specific areas. South Philly became heavily Italian. Kensington was Irish and later Eastern European. Jewish communities concentrated in North and West Philly. Each neighborhood developed its own institutions — churches, synagogues, social clubs, ethnic grocers — that both supported community and reinforced separation.</p>`,
+  keyPoint: { bg:"#EAF3DE", color:"#27500A", label:"The takeaway", text:"Ethnic segregation wasn't just cultural preference — it was shaped by discrimination in hiring and housing, and by the need for community protection in a hostile environment." },
+  prompt: "Which of these ethnic communities do you think were treated more like \"white\" by mainstream institutions? Which weren't? How did that affect their ability to build wealth?",
+  visual: "industrial",
+},
+
+// ── 3. Great Migration ────────────────────────────────────────────────────────
+{
+  era: "1910s–1970s", eraBg: "#FAEEDA", eraColor: "#633806",
+  title: "The Great Migration & Black neighborhood development in North Philly",
+  body: `<p>Between 1910 and 1970, over 6 million Black Americans left the South to escape Jim Crow laws, racial terror, and limited economic opportunity. Philadelphia received hundreds of thousands — one of the largest destinations in the North.</p>
+<p>But Philadelphia's North was not the promised land. Black migrants were systematically blocked from most neighborhoods through racial covenants (legal agreements forbidding the sale of homes to Black buyers), real estate steering, and outright hostility. They were funneled into a narrow corridor — North Philadelphia, particularly around Broad Street. Despite this, vibrant communities formed: churches, businesses, jazz clubs, Black newspapers like the <em>Philadelphia Tribune</em>, and civic organizations. But concentrated poverty was baked in by design, not choice.</p>`,
+  keyPoint: { bg:"#FAEEDA", color:"#633806", label:"The takeaway", text:"North Philly's Black community was built under enormous constraint. The wealth and institutions that did develop there were achieved in spite of the system — not because of it." },
+  prompt: "What's the difference between a neighborhood that formed because people chose to live together, versus one that formed because people were forced to? Does that distinction matter for how we think about wealth in those neighborhoods today?",
+  visual: "migration",
+},
+
+// ── 4. White Flight ───────────────────────────────────────────────────────────
+{
+  era: "1940s–1960s", eraBg: "#FAECE7", eraColor: "#712B13",
+  title: "Post-WWII white flight & FHA lending discrimination",
+  body: `<p>After World War II, the federal government supercharged homeownership through the GI Bill and Federal Housing Administration (FHA) mortgage guarantees — one of the largest wealth-building programs in American history. But these programs were explicitly designed to exclude Black Americans.</p>
+<p>The FHA refused to insure mortgages in racially mixed or Black neighborhoods — codifying the same redlining maps drawn by the HOLC in the 1930s. White families could buy homes in the new suburbs of Northeast Philadelphia, Montgomery County, and Delaware County with low-interest, government-backed loans. Black families could not. Meanwhile, real estate agents steered white buyers away from integrated blocks, and some white communities used violence and intimidation to keep Black families out. The result: a massive, government-funded transfer of wealth to white families — and away from Black ones.</p>`,
+  keyPoint: { bg:"#FAECE7", color:"#712B13", label:"The takeaway", text:"White flight wasn't just people moving — it was a federally subsidized wealth transfer. White families built equity in suburbs. Black families, blocked from doing the same, were left in neighborhoods being systematically defunded." },
+  prompt: "The GI Bill is often called one of the best government programs ever. Who did it actually serve? What would wealth in Philadelphia look like today if Black veterans had equal access to it?",
+  visual: "flight",
+},
+
+// ── 5. Urban Renewal ──────────────────────────────────────────────────────────
+{
+  era: "1950s–1970s", eraBg: "#EEEDFE", eraColor: "#26215C",
+  title: "Urban renewal & highway construction displacing communities",
+  body: `<p>As white residents and tax dollars left for the suburbs, city and federal governments launched "urban renewal" — a program that used eminent domain to demolish neighborhoods declared "blighted." In Philadelphia, this devastated Black and low-income communities that had already been constrained by redlining.</p>
+<p>The Vine Street Expressway (I-676) bulldozed through a dense North Philadelphia community in the 1950s–60s, displacing thousands of families — many Black — with little compensation. The construction of I-95 along the Delaware waterfront cut off communities from the river. University City's expansion under Penn and Drexel displaced the largely Black Mantua neighborhood for decades. The term used at the time said it plainly: critics called urban renewal "Negro removal."</p>`,
+  keyPoint: { bg:"#EEEDFE", color:"#26215C", label:"The takeaway", text:"Urban renewal destroyed not just buildings but community wealth — networks, businesses, institutions, and the social fabric that takes generations to build. And it disproportionately targeted communities that were already the most harmed by redlining." },
+  prompt: "The Vine Street Expressway still cuts through North Philly today. Next time you drive it, think: whose neighborhood was there? What did they lose? Who benefited from that highway being built?",
+  visual: "renewal",
+},
+
+// ── 6. Gentrification ─────────────────────────────────────────────────────────
+{
+  era: "2000s–today", eraBg: "#E1F5EE", eraColor: "#085041",
+  title: "Current gentrification pressures in Fishtown, Point Breeze & Strawberry Mansion",
+  body: `<p>Today, some of the same neighborhoods that were redlined, disinvested, and bulldozed in prior decades are now experiencing rapid reinvestment — but the people who weathered those decades of neglect are often not the ones who benefit.</p>
+<p><strong>Fishtown</strong> has transformed from a working-class white neighborhood into one of the city's most expensive zip codes, with longtime residents priced out by rising rents. <strong>Point Breeze</strong> in South Philly has seen rapid development driven partly by proximity to Center City, displacing long-term Black residents. <strong>Strawberry Mansion</strong> in North Philly — a historically Black neighborhood with some of the lowest property values in the city — faces speculative buying as investors anticipate the next wave of gentrification moving north.</p>`,
+  keyPoint: { bg:"#E1F5EE", color:"#085041", label:"The takeaway", text:"Gentrification isn't just about rising rents. It's the final chapter in a long story: first you deny a community investment for decades, then when the location becomes desirable again, you price out the people who held it together." },
+  prompt: "Is there a version of neighborhood reinvestment that benefits existing residents rather than displacing them? What would that look like? Who would need to have power for that to happen?",
+  visual: "gentrify",
+},
+
+// ── 7. Reflection ─────────────────────────────────────────────────────────────
+{
+  era: "Putting it together", eraBg: "#EEEDFE", eraColor: "#3C3489",
+  title: "Six eras, one through-line",
+  body: `<p>Each era built on the last. The grid determined who got prime land. Ethnic clustering concentrated poverty. The Great Migration brought hundreds of thousands of Black Philadelphians — into neighborhoods already constrained by design. The FHA blocked wealth-building. Urban renewal demolished what remained. And gentrification extracts value from communities that survived all of it.</p>
+<p>Philadelphia's geography of wealth isn't an accident or a natural outcome of individual choices. It is the product of specific decisions, policies, and systems — most of which had race and class at their center.</p>`,
+  keyPoint: { bg:"#EEEDFE", color:"#3C3489", label:"The question to carry forward", text:"Your VISTA site sits somewhere in this history. What era or policy do you think most directly shaped the conditions you're working in? What does that mean for the work?" },
+  prompt: "Which of these six eras surprised you the most? Which felt closest to what you already knew?",
+  visual: "timeline",
+},
+
+];
+
+// ── Visuals ───────────────────────────────────────────────────────────────────
+function renderVisual(key) {
+  const W = 680, H = 240;
+  if (key === "penn") return `
+    <div class="visual-title">Penn's original grid — wealth by proximity to the Delaware</div>
+    <svg width="100%" viewBox="0 0 ${W} ${H}">
+      <rect x="0" y="0" width="${W}" height="${H}" fill="#f0ece3"/>
+      <!-- Rivers -->
+      <rect x="560" y="0" width="60" height="${H}" fill="#B5D4F4" opacity=".7"/>
+      <rect x="60"  y="0" width="45" height="${H}" fill="#B5D4F4" opacity=".7"/>
+      <text font-size="10" fill="#378ADD" x="568" y="20" font-family="system-ui">Delaware</text>
+      <text font-size="10" fill="#378ADD" x="62"  y="20" font-family="system-ui">Schuylkill</text>
+      <!-- Grid -->
+      ${[110,170,230,290,350,410,470,530].map(x=>`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#ccc" stroke-width=".8"/>`).join("")}
+      ${[40,80,120,160,200].map(y=>`<line x1="105" y1="${y}" x2="560" y2="${y}" stroke="#ccc" stroke-width=".8"/>`).join("")}
+      <!-- Wealth gradient -->
+      <rect x="105" y="0" width="100" height="${H}" fill="#27500A" opacity=".18"/>
+      <rect x="205" y="0" width="120" height="${H}" fill="#639922" opacity=".12"/>
+      <rect x="325" y="0" width="120" height="${H}" fill="#C0DD97" opacity=".12"/>
+      <rect x="445" y="0" width="115" height="${H}" fill="#FAEEDA" opacity=".2"/>
+      <!-- Centre Square -->
+      <rect x="305" y="95" width="50" height="50" rx="4" fill="#7F77DD" opacity=".5"/>
+      <text font-size="9" fill="#3C3489" x="310" y="124" font-family="system-ui">Centre Sq</text>
+      <!-- Labels -->
+      <text font-size="11" font-weight="600" fill="#27500A" x="108" y="130" font-family="system-ui">Wealthiest</text>
+      <text font-size="9"  fill="#27500A" x="108" y="144" font-family="system-ui">(Delaware side)</text>
+      <text font-size="11" font-weight="600" fill="#993C1D" x="448" y="130" font-family="system-ui">Poorer settlers</text>
+      <text font-size="9"  fill="#993C1D" x="448" y="144" font-family="system-ui">(Schuylkill side)</text>
+      <text font-size="10" fill="#888" x="300" y="${H-8}" text-anchor="middle" font-family="system-ui">Broad Street (north–south axis)</text>
+    </svg>`;
+
+  if (key === "industrial") return `
+    <div class="visual-title">Ethnic neighborhood clustering — late 1800s to early 1900s</div>
+    <svg width="100%" viewBox="0 0 ${W} ${H}">
+      <rect x="0" y="0" width="${W}" height="${H}" fill="#f0ece3"/>
+      <rect x="590" y="0" width="50" height="${H}" fill="#B5D4F4" opacity=".6"/>
+      <rect x="40"  y="0" width="40" height="${H}" fill="#B5D4F4" opacity=".6"/>
+      ${[ [80,10,160,230,"#F5C4B3","#993C1D","South Philly\n(Italian, Jewish)"],
+          [240,60,140,110,"#C0DD97","#3B6D11","Kensington\n(Irish, E. European)"],
+          [240,175,140,55,"#AFA9EC","#3C3489","N. Philly\n(Jewish, Black)"],
+          [390,10,110,130,"#FAC775","#854F0B","NE (German,\nScandinavian)"],
+          [390,145,100,85,"#9FE1CB","#085041","W. Philly\n(mixed, Jewish)"],
+        ].map(([x,y,w,h,bg,tc,label])=>{
+          const lines = label.split("\n");
+          return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${bg}" opacity=".7" stroke="${tc}" stroke-width="1"/>
+          <text font-size="10" font-weight="600" fill="${tc}" x="${x+w/2}" y="${y+h/2-6}" text-anchor="middle" font-family="system-ui">${lines[0]}</text>
+          <text font-size="9" fill="${tc}" x="${x+w/2}" y="${y+h/2+8}" text-anchor="middle" font-family="system-ui">${lines[1]}</text>`;
+        }).join("")}
+      <text font-size="9" fill="#888" x="340" y="${H-6}" text-anchor="middle" font-family="system-ui">Neighborhoods reflect both cultural community and housing discrimination</text>
+    </svg>`;
+
+  if (key === "migration") return `
+    <div class="visual-title">The Great Migration — Black Philadelphians concentrated in North Philly</div>
+    <svg width="100%" viewBox="0 0 ${W} ${H}">
+      <rect x="0" y="0" width="${W}" height="${H}" fill="#f0ece3"/>
+      <rect x="570" y="0" width="50" height="${H}" fill="#B5D4F4" opacity=".6"/>
+      <rect x="40"  y="0" width="40" height="${H}" fill="#B5D4F4" opacity=".6"/>
+      <!-- North Philly corridor (constrained area) -->
+      <rect x="200" y="30" width="160" height="140" rx="8" fill="#E85D24" opacity=".2" stroke="#E85D24" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text font-size="11" font-weight="600" fill="#993C1D" x="280" y="60" text-anchor="middle" font-family="system-ui">North Philly</text>
+      <text font-size="9" fill="#993C1D" x="280" y="74" text-anchor="middle" font-family="system-ui">Permitted zone for Black settlement</text>
+      <!-- Blocked areas -->
+      ${[[80,30,110,140],[370,30,180,80],[370,115,180,80]].map(([x,y,w,h])=>
+        `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#D3D1C7" opacity=".5"/>
+         <line x1="${x+10}" y1="${y+10}" x2="${x+w-10}" y2="${y+h-10}" stroke="#888" stroke-width="1" opacity=".5"/>
+         <line x1="${x+w-10}" y1="${y+10}" x2="${x+10}" y2="${y+h-10}" stroke="#888" stroke-width="1" opacity=".5"/>`
+      ).join("")}
+      <text font-size="9" fill="#666" x="135" y="105" text-anchor="middle" font-family="system-ui">Racial covenants</text>
+      <text font-size="9" fill="#666" x="135" y="118" text-anchor="middle" font-family="system-ui">blocked entry</text>
+      <!-- Migration arrows from south -->
+      <path d="M 280 ${H-10} L 280 175" fill="none" stroke="#E85D24" stroke-width="2" marker-end="url(#arr)"/>
+      <text font-size="9" fill="#993C1D" x="290" y="${H-14}" font-family="system-ui">From the South</text>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#E85D24" stroke-width="2"/></marker></defs>
+      <!-- Population note -->
+      <rect x="430" y="155" width="150" height="55" rx="6" fill="#FAEEDA"/>
+      <text font-size="10" font-weight="600" fill="#854F0B" x="505" y="172" text-anchor="middle" font-family="system-ui">Black population in Philly</text>
+      <text font-size="10" fill="#854F0B" x="505" y="188" text-anchor="middle" font-family="system-ui">1910: ~84,000</text>
+      <text font-size="10" fill="#854F0B" x="505" y="202" text-anchor="middle" font-family="system-ui">1960: ~530,000</text>
+    </svg>`;
+
+  if (key === "flight") return `
+    <div class="visual-title">Post-WWII: FHA loans built white suburban wealth — and excluded Black families</div>
+    <svg width="100%" viewBox="0 0 ${W} 260}">
+      <rect x="0" y="0" width="${W}" height="260" fill="#f0ece3"/>
+      <!-- City box -->
+      <rect x="60" y="30" width="240" height="200" rx="10" fill="#FAECE7" stroke="#D85A30" stroke-width="1.5" opacity=".8"/>
+      <text font-size="12" font-weight="600" fill="#712B13" x="180" y="55" text-anchor="middle" font-family="system-ui">Philadelphia</text>
+      <!-- Black families stuck in city -->
+      <rect x="80" y="70" width="200" height="130" rx="6" fill="#E85D24" opacity=".15"/>
+      <text font-size="10" fill="#993C1D" x="180" y="128" text-anchor="middle" font-family="system-ui">Black families: FHA loans denied</text>
+      <text font-size="10" fill="#993C1D" x="180" y="144" text-anchor="middle" font-family="system-ui">No equity-building. Renting.</text>
+      <text font-size="9" fill="#993C1D" x="180" y="160" text-anchor="middle" font-family="system-ui">Tax base declining as white residents leave</text>
+      <!-- Suburbs -->
+      <rect x="370" y="30" width="200" height="200" rx="10" fill="#EAF3DE" stroke="#639922" stroke-width="1.5" opacity=".8"/>
+      <text font-size="12" font-weight="600" fill="#3B6D11" x="470" y="55" text-anchor="middle" font-family="system-ui">Suburbs</text>
+      <text font-size="10" fill="#3B6D11" x="470" y="115" text-anchor="middle" font-family="system-ui">White families: FHA loans approved</text>
+      <text font-size="10" fill="#3B6D11" x="470" y="131" text-anchor="middle" font-family="system-ui">Homeownership → equity → wealth</text>
+      <text font-size="9" fill="#3B6D11" x="470" y="147" text-anchor="middle" font-family="system-ui">Good schools funded by property taxes</text>
+      <!-- Arrow -->
+      <path d="M 302 130 L 368 130" fill="none" stroke="#378ADD" stroke-width="2" marker-end="url(#arr2)"/>
+      <text font-size="9" fill="#185FA5" x="335" y="122" text-anchor="middle" font-family="system-ui">GI Bill /</text>
+      <text font-size="9" fill="#185FA5" x="335" y="134" text-anchor="middle" font-family="system-ui">FHA loans</text>
+      <defs><marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#378ADD" stroke-width="2"/></marker></defs>
+      <text font-size="9" fill="#888" x="340" y="248" text-anchor="middle" font-family="system-ui">Same program, radically different outcomes based on race</text>
+    </svg>`;
+
+  if (key === "renewal") return `
+    <div class="visual-title">Urban renewal & highways — who got displaced, who benefited</div>
+    <svg width="100%" viewBox="0 0 ${W} ${H}">
+      <rect x="0" y="0" width="${W}" height="${H}" fill="#f0ece3"/>
+      <rect x="570" y="0" width="50" height="${H}" fill="#B5D4F4" opacity=".6"/>
+      <rect x="40"  y="0" width="40" height="${H}" fill="#B5D4F4" opacity=".6"/>
+      <!-- I-676 Vine St Expressway (horizontal gash across north of center) -->
+      <rect x="80" y="88" width="490" height="22" fill="#444" opacity=".7" rx="2"/>
+      <text font-size="9" fill="#fff" x="320" y="104" text-anchor="middle" font-family="system-ui">I-676 Vine Street Expressway — displaced thousands of N. Philly residents (1950s–60s)</text>
+      <!-- I-95 along Delaware -->
+      <rect x="540" y="0" width="28" height="${H}" fill="#444" opacity=".6"/>
+      <text font-size="8" fill="#fff" x="554" y="${H/2}" text-anchor="middle" font-family="system-ui" writing-mode="tb">I-95 — cut waterfront off from communities</text>
+      <!-- Demolished areas -->
+      <rect x="120" y="30" width="130" height="55" rx="4" fill="#D85A30" opacity=".25" stroke="#D85A30" stroke-width="1" stroke-dasharray="3 2"/>
+      <text font-size="9" fill="#993C1D" x="185" y="60" text-anchor="middle" font-family="system-ui">N. Philly community</text>
+      <text font-size="9" fill="#993C1D" x="185" y="73" text-anchor="middle" font-family="system-ui">demolished for highway</text>
+      <!-- Penn/Drexel expansion -->
+      <rect x="110" y="145" width="160" height="70" rx="4" fill="#7F77DD" opacity=".2" stroke="#7F77DD" stroke-width="1"/>
+      <text font-size="9" fill="#3C3489" x="190" y="180" text-anchor="middle" font-family="system-ui">Penn/Drexel expansion</text>
+      <text font-size="9" fill="#3C3489" x="190" y="194" text-anchor="middle" font-family="system-ui">displaced Mantua residents</text>
+      <!-- Note -->
+      <rect x="340" y="130" width="200" height="80" rx="6" fill="#EEEDFE"/>
+      <text font-size="10" font-weight="600" fill="#3C3489" x="440" y="150" text-anchor="middle" font-family="system-ui">"Urban renewal =</text>
+      <text font-size="10" font-weight="600" fill="#3C3489" x="440" y="164" text-anchor="middle" font-family="system-ui">Negro removal"</text>
+      <text font-size="9" fill="#534AB7" x="440" y="182" text-anchor="middle" font-family="system-ui">— James Baldwin, 1963</text>
+      <text font-size="8" fill="#888" x="440" y="198" text-anchor="middle" font-family="system-ui">60–70% of displaced residents were Black</text>
+    </svg>`;
+
+  if (key === "gentrify") return `
+    <div class="visual-title">Gentrification pressure zones — present day</div>
+    <svg width="100%" viewBox="0 0 ${W} ${H}">
+      <rect x="0" y="0" width="${W}" height="${H}" fill="#f0ece3"/>
+      <rect x="570" y="0" width="50" height="${H}" fill="#B5D4F4" opacity=".6"/>
+      <rect x="40"  y="0" width="40" height="${H}" fill="#B5D4F4" opacity=".6"/>
+      <!-- Center City anchor -->
+      <rect x="240" y="120" width="130" height="80" rx="6" fill="#3C3489" opacity=".15" stroke="#3C3489" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#26215C" x="305" y="158" text-anchor="middle" font-family="system-ui">Center City</text>
+      <text font-size="9" fill="#534AB7" x="305" y="172" text-anchor="middle" font-family="system-ui">High income anchor</text>
+      <!-- Fishtown -->
+      <rect x="390" y="30" width="130" height="70" rx="6" fill="#1D9E75" opacity=".2" stroke="#1D9E75" stroke-width="1.5"/>
+      <text font-size="10" font-weight="600" fill="#085041" x="455" y="62" text-anchor="middle" font-family="system-ui">Fishtown</text>
+      <text font-size="9" fill="#0F6E56" x="455" y="76" text-anchor="middle" font-family="system-ui">Rapid price increases</text>
+      <text font-size="9" fill="#0F6E56" x="455" y="88" text-anchor="middle" font-family="system-ui">Working class displaced</text>
+      <!-- Point Breeze -->
+      <rect x="240" y="30" width="130" height="70" rx="6" fill="#BA7517" opacity=".2" stroke="#BA7517" stroke-width="1.5"/>
+      <text font-size="10" font-weight="600" fill="#633806" x="305" y="62" text-anchor="middle" font-family="system-ui">Point Breeze</text>
+      <text font-size="9" fill="#854F0B" x="305" y="76" text-anchor="middle" font-family="system-ui">Black residents displaced</text>
+      <text font-size="9" fill="#854F0B" x="305" y="88" text-anchor="middle" font-family="system-ui">by new development</text>
+      <!-- Strawberry Mansion -->
+      <rect x="100" y="30" width="130" height="70" rx="6" fill="#D85A30" opacity=".2" stroke="#D85A30" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text font-size="10" font-weight="600" fill="#712B13" x="165" y="55" text-anchor="middle" font-family="system-ui">Strawberry Mansion</text>
+      <text font-size="9" fill="#993C1D" x="165" y="69" text-anchor="middle" font-family="system-ui">Speculative buying rising</text>
+      <text font-size="9" fill="#993C1D" x="165" y="83" text-anchor="middle" font-family="system-ui">Historically Black — at risk</text>
+      <!-- Arrows of pressure -->
+      <path d="M 305 120 L 305 102" fill="none" stroke="#BA7517" stroke-width="1.5" marker-end="url(#arr3)"/>
+      <path d="M 370 160 L 392 100" fill="none" stroke="#1D9E75" stroke-width="1.5" marker-end="url(#arr3)"/>
+      <path d="M 242 155 L 228 102" fill="none" stroke="#D85A30" stroke-width="1.5" marker-end="url(#arr3)"/>
+      <defs><marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#888" stroke-width="2"/></marker></defs>
+      <text font-size="9" fill="#888" x="340" y="${H-8}" text-anchor="middle" font-family="system-ui">Gentrification radiates outward from high-income cores — following old redlining boundaries</text>
+    </svg>`;
+
+  if (key === "timeline") return `
+    <div class="visual-title">Six eras — one through-line</div>
+    <svg width="100%" viewBox="0 0 ${W} ${H}">
+      <rect x="0" y="0" width="${W}" height="${H}" fill="#f0ece3"/>
+      <line x1="40" y1="${H/2}" x2="${W-40}" y2="${H/2}" stroke="#D3D1C7" stroke-width="2"/>
+      ${[
+        [50,  "#0C447C","#E6F1FB","1680s","Penn's Grid"],
+        [148, "#27500A","#EAF3DE","1850s–1920s","Immigration"],
+        [246, "#633806","#FAEEDA","1910s–70s","Great Migration"],
+        [344, "#712B13","#FAECE7","1940s–60s","White Flight"],
+        [442, "#26215C","#EEEDFE","1950s–70s","Urban Renewal"],
+        [540, "#085041","#E1F5EE","2000s–now","Gentrification"],
+      ].map(([x, tc, bg, era, label], i) => `
+        <circle cx="${x}" cy="${H/2}" r="22" fill="${bg}" stroke="${tc}" stroke-width="1.5"/>
+        <text font-size="9" font-weight="600" fill="${tc}" x="${x}" y="${H/2-8}" text-anchor="middle" font-family="system-ui">${era}</text>
+        <text font-size="9" fill="${tc}" x="${x}" y="${H/2+5}" text-anchor="middle" font-family="system-ui">${label.split(" ")[0]}</text>
+        <text font-size="9" fill="${tc}" x="${x}" y="${H/2+16}" text-anchor="middle" font-family="system-ui">${label.split(" ")[1]||""}</text>
+      `).join("")}
+      <text font-size="10" fill="#534AB7" x="${W/2}" y="${H-10}" text-anchor="middle" font-family="system-ui" font-weight="500">Each era compounded the last — wealth gaps widened with every policy decision</text>
+    </svg>`;
+
+  return "";
+}
+
+// ── Renderer ──────────────────────────────────────────────────────────────────
+let cur = 0;
+
+function render() {
+  const s = SLIDES[cur];
+  const pct = Math.round(((cur+1)/SLIDES.length)*100);
+
+  document.getElementById("prog").style.width = pct + "%";
+  document.getElementById("prog-label").textContent = `${cur+1} of ${SLIDES.length}`;
+  document.getElementById("slide-counter").textContent = `${cur+1} / ${SLIDES.length}`;
+
+  document.getElementById("btn-prev").disabled = cur === 0;
+  const nextBtn = document.getElementById("btn-next");
+  if (cur === SLIDES.length - 1) {
+    nextBtn.textContent = "Start over ↺";
+    nextBtn.className = "btn btn-next done";
+  } else {
+    nextBtn.textContent = "Next →";
+    nextBtn.className = "btn btn-next";
+  }
+
+  document.getElementById("card").innerHTML = `
+    <span class="era-badge" style="background:${s.eraBg};color:${s.eraColor}">${s.era}</span>
+    <div class="slide-title">${s.title}</div>
+    <div class="visual">${renderVisual(s.visual)}</div>
+    <div class="slide-body">${s.body}</div>
+    <div class="key-point" style="background:${s.keyPoint.bg};color:${s.keyPoint.color}">
+      <strong>${s.keyPoint.label}</strong>${s.keyPoint.text}
+    </div>
+    <div class="prompt"><strong>Discussion prompt</strong>${s.prompt}</div>
+  `;
+}
+
+function go(dir) {
+  cur = (cur + dir + SLIDES.length) % SLIDES.length;
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+render();
+</script>
+</body>
+</html>
